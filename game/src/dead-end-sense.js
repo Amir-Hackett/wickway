@@ -1,11 +1,10 @@
-// Still air: a lantern flame leans toward moving air and stands still in a closed passage. Before
-// the player walks into a dead end, this looks down each open passage from where they stand; one
-// that ends in stone within a few tiles, with nothing worth fetching at its end, is flagged so the
-// renderer can tint it and the HUD can warn.
+// Still air: a lantern flame leans toward moving air and stands still in a closed passage. This
+// looks down each open passage from where the bearer stands; one that ends in stone within the
+// level's `sense` reach, with nothing worth fetching at its end, is flagged so the renderer can
+// tint it and the HUD can warn. The reach is short (4 steps in the first warren, none in the last
+// two), so it never decides a fork for the player: it only spares the last steps of a wrong one,
+// and a passage that forks again before it ends is never flagged at all.
 import { DIRECTIONS, isOpen } from './maze-paths.js';
-
-/** How far down a passage the still air is felt. */
-export const SENSE_REACH = 7;
 
 function itemAt(run, x, y) {
   return run.maze.items.some((item) => !item.taken && item.x === x && item.y === y);
@@ -20,7 +19,7 @@ function followPassage(run, direction) {
   let cameX = run.x;
   let cameY = run.y;
   const tiles = [];
-  for (let step = 0; step < SENSE_REACH; step += 1) {
+  for (let step = 0; step < run.rule.sense; step += 1) {
     tiles.push({ x, y });
     if (itemAt(run, x, y) || (x === maze.exit.x && y === maze.exit.y)) return null;
     const onward = DIRECTIONS.filter((d) => {

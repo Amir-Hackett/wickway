@@ -1,39 +1,11 @@
-// Carves one warren from a level's rules and a seed: a perfect maze by an iterative depth-first
-// backtracker, the way out at the room farthest from the start, sealed gates across that route
-// with a brass key placed before each, oil flasks at side-passage dead ends, then loops knocked
-// through (never past a gate). It returns the tiles, the items and the par: the fewest steps
-// that fetch the keys in order and reach the way out.
+// Carves one warren from a level's rules and a seed: a perfect maze by a growing-tree carve (the
+// level's mix of long passages and side branches), the way out at the room farthest from the
+// start, sealed gates across that route with a brass key placed before each, oil flasks at
+// side-passage dead ends, then loops knocked through (never past a gate). It returns the tiles,
+// the items and the par: the fewest steps that fetch the keys in order and reach the way out.
+import { carveRooms } from './maze-carver.js';
 import { createRandom } from './seeded-random.js';
 import { DIRECTIONS, FLOOR, GATE, WALL, isOpen, openNeighbours, shortestPath, stepDistances } from './maze-paths.js';
-
-/** Carve the perfect maze: every room joined to every other by exactly one route. */
-function carveRooms(maze, cells, random) {
-  const visited = new Uint8Array(cells * cells);
-  const stack = [0];
-  visited[0] = 1;
-  maze.tiles[1 * maze.width + 1] = FLOOR;
-  while (stack.length > 0) {
-    const room = stack[stack.length - 1];
-    const cx = room % cells;
-    const cy = (room - cx) / cells;
-    const choices = random.shuffle(DIRECTIONS.slice()).filter((d) => {
-      const nx = cx + d.dx;
-      const ny = cy + d.dy;
-      return nx >= 0 && ny >= 0 && nx < cells && ny < cells && !visited[ny * cells + nx];
-    });
-    if (choices.length === 0) {
-      stack.pop();
-      continue;
-    }
-    const step = choices[0];
-    const nx = cx + step.dx;
-    const ny = cy + step.dy;
-    visited[ny * cells + nx] = 1;
-    maze.tiles[(2 * cy + 1 + step.dy) * maze.width + (2 * cx + 1 + step.dx)] = FLOOR;
-    maze.tiles[(2 * ny + 1) * maze.width + (2 * nx + 1)] = FLOOR;
-    stack.push(ny * cells + nx);
-  }
-}
 
 /** The room tiles (odd, odd) that are dead ends, excluding the ones listed in `taken`. */
 function deadEndRooms(maze, taken) {
@@ -128,7 +100,7 @@ export function generateMaze(rule, seed) {
     gates: [],
     par: 0,
   };
-  carveRooms(maze, rule.cells, random);
+  carveRooms(maze, rule.cells, random, rule.newest);
 
   // The way out: the room farthest from the start.
   const fromStart = stepDistances(maze, maze.start, (x, y) => isOpen(maze, x, y));

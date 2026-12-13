@@ -9,9 +9,9 @@ import { FLOOR, GATE, WALL, tileAt } from './maze-paths.js';
 import { revealFromLantern } from './fog-of-war.js';
 import { addTimePenalty, createRunTimer, stopRunTimer, tickRunTimer } from './run-timer.js';
 
-/** Each warren must be a longer walk than the last: a maze whose loops make it too short is carved again. */
+/** Each warren must be a longer walk than the last: a maze whose route comes out shorter than the level's floor is carved again. */
 function carveWarren(rule, seed) {
-  const shortest = Math.round(rule.cells * rule.cells * 1.1);
+  const shortest = rule.minPar;
   let maze = generateMaze(rule, seed);
   for (let attempt = 1; attempt < 6 && maze.par < shortest; attempt += 1) maze = generateMaze(rule, seed + attempt * 104729);
   return maze;
