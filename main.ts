@@ -7,7 +7,7 @@
 //
 // The game is plain static files: open game/index.html from any static server and play.
 
-import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier, DossierError, type DossierCaps } from './vendor/makefun-game.ts';
@@ -29,6 +29,12 @@ function copyFolder(name: string): void {
   // A rerun into the same directory starts clean, so two runs always write the same bytes.
   rmSync(target, { recursive: true, force: true });
   cpSync(join(repoRoot, name), target, { recursive: true });
+}
+
+// Fail early and plainly when the page the browser opens is missing, before anything is written.
+if (!existsSync(join(repoRoot, 'game', 'index.html'))) {
+  console.error('main.ts: game/index.html is missing, so there is no game to hand in');
+  process.exit(1);
 }
 
 mkdirSync(outputDir, { recursive: true });
