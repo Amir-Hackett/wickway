@@ -144,6 +144,26 @@ function drawRunLedger(ctx, session, x, y, width) {
   ctx.fillText(formatClock(totals.seconds), columns[1], totalY + 4);
   ctx.fillText(String(totals.steps), columns[2], totalY + 4);
   ctx.fillText(`${totals.stars}★`, columns[3], totalY + 4);
+
+  ctx.textAlign = 'center';
+  ctx.font = `bold 16px ${FONT}`;
+  ctx.fillStyle = COLORS.muted;
+  ctx.fillText('YOUR LANTERN NAME', x + width / 2, totalY + 50);
+  ctx.font = `bold 34px ${FONT}`;
+  ctx.shadowColor = COLORS.lantern;
+  ctx.shadowBlur = 16;
+  ctx.fillStyle = COLORS.key;
+  ctx.fillText(runTitle(totals.stars, LEVELS.length * 3), x + width / 2, totalY + 88);
+  ctx.shadowBlur = 0;
+}
+
+/** The whole run's title, from the share of stars won. */
+export function runTitle(stars, most) {
+  const share = stars / most;
+  if (share === 1) return 'Wickmaster of the Warren';
+  if (share >= 0.75) return 'Lamplighter';
+  if (share >= 0.5) return 'Steady Flame';
+  return 'Smoke and Stumble';
 }
 
 /** Paint the finish over the maze view; `elapsed` is seconds since daylight was reached. */
