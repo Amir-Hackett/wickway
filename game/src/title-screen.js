@@ -6,7 +6,7 @@ const LINES = [
   ['Every step burns a drop of lamp oil, and oil is your light:', COLORS.text],
   ['wrong turns cost steps, and leave you walking blind.', COLORS.text],
   ['Find the daylight door (the blue beacon on your map).', COLORS.daylight],
-  ['A red, still flame means a dead end ahead.', COLORS.stillAir],
+  ['A red, still flame means a dead end close ahead.', COLORS.stillAir],
   ['', COLORS.text],
   ['Walk: arrows or WASD    Flare: F    Pick a wall: E or click it', COLORS.muted],
   ['Retry level: R    Pause: P or Esc    Sound: M', COLORS.muted],

@@ -24,22 +24,48 @@ function lineIsClear(maze, fromX, fromY, toX, toY) {
   return true;
 }
 
-/** Light the tiles around the bearer: fills run.visible for this moment and marks run.explored for good. */
+/**
+ * Light the tiles around the bearer: fills run.visible for this moment and marks run.explored for
+ * good. Tiles in a straight clear line are lit first; then the light spills one tile round each lit
+ * floor tile within reach, so the mouth of every side passage you pass is lit (and charted) as an
+ * opening, while what lies beyond the mouth stays dark until you look down it.
+ */
 export function revealFromLantern(run) {
   const { maze } = run;
   const reach = lanternReach(run);
+  const inReach = (x, y) => {
+    const dx = x - run.x;
+    const dy = y - run.y;
+    return x >= 0 && y >= 0 && x < maze.width && y < maze.height && dx * dx + dy * dy <= reach * reach + reach;
+  };
   run.visible.fill(0);
+  const lineLit = [];
   for (let y = run.y - reach; y <= run.y + reach; y += 1) {
     for (let x = run.x - reach; x <= run.x + reach; x += 1) {
-      if (x < 0 || y < 0 || x >= maze.width || y >= maze.height) continue;
-      const dx = x - run.x;
-      const dy = y - run.y;
-      if (dx * dx + dy * dy > reach * reach + reach) continue;
-      if (!lineIsClear(maze, run.x, run.y, x, y)) continue;
+      if (!inReach(x, y) || !lineIsClear(maze, run.x, run.y, x, y)) continue;
       run.visible[y * maze.width + x] = 1;
-      run.explored[y * maze.width + x] = 1;
+      if (tileAt(maze, x, y) === FLOOR) lineLit.push(x, y);
     }
   }
+  for (let index = 0; index < lineLit.length; index += 2) {
+    const x = lineLit[index];
+    const y = lineLit[index + 1];
+    for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+      if (inReach(nx, ny)) run.visible[ny * maze.width + nx] = 1;
+    }
+  }
+  for (let index = 0; index < run.visible.length; index += 1) if (run.visible[index]) run.explored[index] = 1;
+}
+
+/** Lit floor at the edge of what is charted: an opening onto stone or passage never yet lit. */
+export function isOpening(run, x, y) {
+  const { maze } = run;
+  if (!run.explored[y * maze.width + x] || tileAt(maze, x, y) === WALL) return false;
+  for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+    if (nx < 0 || ny < 0 || nx >= maze.width || ny >= maze.height) continue;
+    if (!run.explored[ny * maze.width + nx]) return true;
+  }
+  return false;
 }
 
 /** Mark every tile within `radius` as explored, walls or not: what a flare thrown overhead shows. */

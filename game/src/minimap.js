@@ -1,9 +1,10 @@
 // The chart that fills in as you go: unexplored stone is cross-hatched, every tile the lantern or
-// a flare has shown is inked in, your walked trail glows amber, and the daylight door is always
+// a flare has shown is inked in, side openings not yet taken fade off into the hatching, your
+// walked trail glows amber, and the daylight door is always
 // pinned with a pulsing blue beacon so you know which way you are heading.
 import { COLORS, FONT } from './palette.js';
 import { GATE, WALL } from './maze-paths.js';
-import { lanternReach, mappedShare } from './fog-of-war.js';
+import { isOpening, lanternReach, mappedShare } from './fog-of-war.js';
 
 function hatch(ctx, rect) {
   ctx.fillStyle = COLORS.mapUnknown;
@@ -47,6 +48,30 @@ export function drawMinimap(ctx, run, rect) {
         ctx.fillStyle = COLORS.mapTrail;
         const inset = Math.max(1, Math.floor(cell / 4));
         ctx.fillRect(ox + x * cell + inset, oy + y * cell + inset, cell - inset * 2, cell - inset * 2);
+      }
+    }
+  }
+
+  // Unexplored openings: where lit floor meets tiles never lit, a stub of floor fades into the
+  // hatching, so a side passage walked past reads as a way not yet taken. Only lit tiles decide
+  // this; what lies past the mouth is never drawn.
+  const [fr, fg, fb] = [1, 3, 5].map((at) => parseInt(COLORS.mapFloor.slice(at, at + 2), 16));
+  for (let y = 0; y < maze.height; y += 1) {
+    for (let x = 0; x < maze.width; x += 1) {
+      if (!isOpening(run, x, y)) continue;
+      for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+        if (nx < 0 || ny < 0 || nx >= maze.width || ny >= maze.height || run.explored[ny * maze.width + nx]) continue;
+        const x0 = ox + (x + 0.5) * cell;
+        const y0 = oy + (y + 0.5) * cell;
+        const x1 = ox + (nx + 0.5) * cell;
+        const y1 = oy + (ny + 0.5) * cell;
+        const fade = ctx.createLinearGradient(x0, y0, x1 + (nx - x) * cell * 0.5, y1 + (ny - y) * cell * 0.5);
+        fade.addColorStop(0, `rgba(${fr}, ${fg}, ${fb}, 0.95)`);
+        fade.addColorStop(1, `rgba(${fr}, ${fg}, ${fb}, 0)`);
+        ctx.fillStyle = fade;
+        const half = cell * 0.36;
+        if (nx !== x) ctx.fillRect(Math.min(x0, x1) + (nx > x ? cell * 0.5 : -cell * 0.5), y0 - half, cell, half * 2);
+        else ctx.fillRect(x0 - half, Math.min(y0, y1) + (ny > y ? cell * 0.5 : -cell * 0.5), half * 2, cell);
       }
     }
   }

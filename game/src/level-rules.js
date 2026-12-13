@@ -19,8 +19,8 @@
 //   stars      [three-star, two-star] bars: the most steps, as a multiple of par, for that rating
 //
 // Oil and stars are set from a simulated first-time player (it sees only what is lit, no tools):
-// its median run is about 1.8x par in the first warren and 2.3x to 3.5x par in the later ones,
-// so the oil covers about a median run (flasks extend it) and a run of wrong turns goes dark.
+// its median run is about 1.6x par in the first warren and 1.9x to 3x par in the later ones, so
+// the oil covers a median run (flasks extend it) and about the worst third of runs go dark.
 
 export const LEVELS = [
   {
