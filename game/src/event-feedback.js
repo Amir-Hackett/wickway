@@ -14,7 +14,7 @@ const FEEDBACK = {
   'no-flares': { text: 'No flares left', color: COLORS.muted, sound: 'bump' },
   pick: { text: 'Pick! Wall broken: a new way through', color: COLORS.lantern, sound: 'pick', shake: 7 },
   'no-picks': { text: 'No picks left', color: COLORS.muted, sound: 'bump' },
-  'pick-nothing': { text: 'Nothing to break there (the outer wall holds)', color: COLORS.muted, sound: 'bump' },
+  'pick-nothing': { text: 'Face an inner wall to break it', color: COLORS.muted, sound: 'bump' },
   'pick-far': { text: 'Stand next to a wall to break it', color: COLORS.muted, sound: 'bump' },
   exit: { sound: 'daylight' },
 };
