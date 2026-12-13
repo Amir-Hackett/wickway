@@ -10,11 +10,6 @@ function hatch(ctx, rect) {
   ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
   ctx.strokeStyle = COLORS.mapHatch;
   ctx.lineWidth = 2;
-  ctx.beginPath();
-  for (let offset = -rect.height; offset < rect.width; offset += 10) {
-    ctx.moveTo(rect.x + offset, rect.y + rect.height);
-    ctx.lineTo(rect.x + offset + rect.height, rect.y);
-  }
   ctx.save();
   ctx.beginPath();
   ctx.rect(rect.x, rect.y, rect.width, rect.height);
@@ -76,6 +71,10 @@ export function drawMinimap(ctx, run, rect) {
   ctx.shadowBlur = 10;
   ctx.fillRect(ex - cell, ey - cell, cell * 2, cell * 2);
   ctx.shadowBlur = 0;
+  ctx.font = `bold 12px ${FONT}`;
+  ctx.textAlign = 'center';
+  ctx.fillStyle = COLORS.daylightCore;
+  ctx.fillText('EXIT', ex, ey < oy + 24 ? ey + cell * 2 + 12 : ey - cell * 1.6);
 
   // The bearer, and the reach of their light.
   const px = ox + (run.x + 0.5) * cell;

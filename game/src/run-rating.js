@@ -12,8 +12,8 @@ export function rateLevel(run) {
   const stepRatio = run.steps / par;
   const seconds = totalSeconds(run.timer);
   let stars = 1;
-  if (stepRatio <= 1.25 && run.darkSteps === 0) stars = 3;
-  else if (stepRatio <= 1.8 && run.darkSteps <= 6) stars = 2;
+  if (stepRatio <= 1.15 && run.darkSteps === 0) stars = 3;
+  else if (stepRatio <= 1.6 && run.darkSteps <= 6) stars = 2;
   const titles = ['', 'Smoke and Stumble', 'Steady Flame', 'Wickmaster'];
   return {
     stars,

@@ -12,7 +12,7 @@ const FEEDBACK = {
   'oil-out': { text: 'Out of oil: walking blind, +1s a step', color: COLORS.stillAir, sound: 'dark' },
   flare: { text: 'Flare! The map fills in around you', color: COLORS.lanternCore, sound: 'flare' },
   'no-flares': { text: 'No flares left', color: COLORS.muted, sound: 'bump' },
-  pick: { text: 'Wall broken: a new way through', color: COLORS.stoneEdge, sound: 'pick', shake: 7 },
+  pick: { text: 'Pick! Wall broken: a new way through', color: COLORS.lantern, sound: 'pick', shake: 7 },
   'no-picks': { text: 'No picks left', color: COLORS.muted, sound: 'bump' },
   'pick-nothing': { text: 'Nothing to break there (the outer wall holds)', color: COLORS.muted, sound: 'bump' },
   'pick-far': { text: 'Stand next to a wall to break it', color: COLORS.muted, sound: 'bump' },

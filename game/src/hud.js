@@ -4,8 +4,8 @@
 import { COLORS, FONT, MONO, PANEL } from './palette.js';
 import { drawMapCaption, drawMinimap } from './minimap.js';
 import { formatClock, totalSeconds } from './run-timer.js';
-import { levelCount } from './level-rules.js';
-import { DARK_STEP_PENALTY } from './level-rules.js';
+import { DARK_STEP_PENALTY, levelCount } from './level-rules.js';
+import { GATE, tileAt } from './maze-paths.js';
 
 const LEFT = PANEL.x + 20;
 const WIDTH = PANEL.width - 40;
@@ -132,8 +132,9 @@ export function drawHud(ctx, session) {
 
   packButton(ctx, PACK_BUTTONS.flare, 'Flare', 'F', run.flares, COLORS.lanternCore, '✸');
   packButton(ctx, PACK_BUTTONS.pick, 'Pick', 'E', run.picks, COLORS.stoneEdge, '⛏');
-  const gatesLeft = run.maze.gates.length;
-  packButton(ctx, PACK_BUTTONS.keys, gatesLeft > 0 ? `Keys · ${gatesLeft} gate${gatesLeft > 1 ? 's' : ''}` : 'Keys', '', run.keys, COLORS.key, '⚷');
+  const gatesLeft = run.maze.gates.filter((g) => tileAt(run.maze, g.x, g.y) === GATE).length;
+  const keysLabel = run.maze.gates.length === 0 ? 'Keys' : gatesLeft === 0 ? 'Gates open' : `Keys · ${gatesLeft} sealed`;
+  packButton(ctx, PACK_BUTTONS.keys, keysLabel, '', run.keys, COLORS.key, '⚷');
 
   const share = drawMinimap(ctx, run, MAP_RECT);
   drawMapCaption(ctx, share, LEFT, 334);

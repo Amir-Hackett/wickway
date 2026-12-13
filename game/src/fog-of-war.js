@@ -2,7 +2,7 @@
 // line from the bearer can reach without crossing stone, and every tile ever lit stays on the map.
 // The reach shrinks as the oil burns: a long wrong turn leaves you nearly blind.
 import { DARK_LIGHT } from './level-rules.js';
-import { FLOOR, GATE, WALL, tileAt } from './maze-paths.js';
+import { FLOOR, WALL, tileAt } from './maze-paths.js';
 
 /** The lantern's reach in tiles: full at a full tank, shrinking to 2, then 1 with no oil at all. */
 export function lanternReach(run) {
@@ -67,5 +67,3 @@ export function mappedShare(run) {
   }
   return open === 0 ? 0 : seen / open;
 }
-
-export { GATE };

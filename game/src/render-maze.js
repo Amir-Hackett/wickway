@@ -39,14 +39,17 @@ export function tileAtViewPoint(run, px, py) {
   return { x: Math.floor(camera.x + (px - VIEW.x) / VIEW.tile), y: Math.floor(camera.y + (py - VIEW.y) / VIEW.tile) };
 }
 
+/** Remembered stone and floor: the same shapes as lit ones in cooler, darker tones, so the chart of where you have been still reads. */
+const REMEMBERED = { face: '#241e35', top: '#3a3352', edge: '#5a4f7c', floor: '#13111a', floorAlt: '#16131e' };
+
 function drawWall(ctx, sx, sy, size, lit, x, y) {
-  ctx.fillStyle = lit ? COLORS.stoneFace : COLORS.wallDim;
+  ctx.fillStyle = lit ? COLORS.stoneFace : REMEMBERED.face;
   ctx.fillRect(sx, sy, size, size);
-  if (!lit) return;
-  ctx.fillStyle = COLORS.stoneTop;
+  ctx.fillStyle = lit ? COLORS.stoneTop : REMEMBERED.top;
   ctx.fillRect(sx, sy, size, size - 9);
-  ctx.fillStyle = COLORS.stoneEdge;
+  ctx.fillStyle = lit ? COLORS.stoneEdge : REMEMBERED.edge;
   ctx.fillRect(sx, sy, size, 3);
+  if (!lit) return;
   // Mortar lines, offset per row, so walls read as built stone.
   ctx.fillStyle = 'rgba(10, 8, 18, 0.35)';
   const offset = (y % 2) * (size / 2);
@@ -56,7 +59,7 @@ function drawWall(ctx, sx, sy, size, lit, x, y) {
 
 function drawFloor(ctx, sx, sy, size, lit, x, y) {
   if (!lit) {
-    ctx.fillStyle = COLORS.floorDim;
+    ctx.fillStyle = tileNoise(x, y) < 3 ? REMEMBERED.floorAlt : REMEMBERED.floor;
     ctx.fillRect(sx, sy, size, size);
     return;
   }
@@ -128,6 +131,17 @@ function drawDaylightDoor(ctx, sx, sy, size, now) {
   ctx.fillRect(sx + 11, sy + 9, size - 22, size - 13);
 }
 
+/** Daylight seeping through the stone round an unseen door: a glow, not the door itself. */
+function drawDaylightLeak(ctx, sx, sy, size, now) {
+  const cx = sx + size / 2;
+  const cy = sy + size / 2;
+  const glow = ctx.createRadialGradient(cx, cy, 2, cx, cy, size * (1.6 + Math.sin(now * 3) * 0.2));
+  glow.addColorStop(0, 'rgba(190, 242, 255, 0.55)');
+  glow.addColorStop(1, 'rgba(143, 232, 255, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(cx - size * 2, cy - size * 2, size * 4, size * 4);
+}
+
 /** The shaft of daylight over the door: drawn over the darkness, so it shows from far off. */
 function drawDaylightBeam(ctx, sx, sy, size, now) {
   const cx = sx + size / 2;
@@ -153,24 +167,31 @@ function drawBearer(ctx, cx, cy, run, stillAhead, now) {
   ctx.ellipse(cx, cy + size * 0.3, size * 0.32, size * 0.12, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#2b5c74';
+  ctx.strokeStyle = '#f3ead8';
+  ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.arc(cx, cy, size * 0.3, 0, Math.PI * 2);
+  ctx.arc(cx, cy, size * 0.36, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#3f84a3';
+  ctx.stroke();
+  ctx.fillStyle = '#4b9cbf';
   ctx.beginPath();
-  ctx.arc(cx - run.facing.dx * 3, cy - run.facing.dy * 3 - 2, size * 0.19, 0, Math.PI * 2);
+  ctx.arc(cx - run.facing.dx * 4, cy - run.facing.dy * 4 - 2, size * 0.22, 0, Math.PI * 2);
   ctx.fill();
   // The lantern, held out the way they face; its flame stands red and still before a dead end.
   const lx = cx + run.facing.dx * size * 0.34 + (run.facing.dy !== 0 ? size * 0.2 : 0);
   const ly = cy + run.facing.dy * size * 0.34 + (run.facing.dx !== 0 ? size * 0.12 : 0);
   const flicker = stillAhead ? 0 : Math.sin(now * 23) * 1.5 + Math.sin(now * 37) * 1;
   ctx.fillStyle = '#2a1d10';
-  ctx.fillRect(lx - 5, ly - 6, 10, 12);
+  ctx.fillRect(lx - 7, ly - 8, 14, 16);
   ctx.shadowColor = stillAhead ? COLORS.stillAir : COLORS.lantern;
-  ctx.shadowBlur = 18;
+  ctx.shadowBlur = 22;
   ctx.fillStyle = stillAhead ? COLORS.stillAir : COLORS.lantern;
   ctx.beginPath();
-  ctx.ellipse(lx, ly - 1, 3.5, 5.5 + flicker * 0.5, flicker * 0.08, 0, Math.PI * 2);
+  ctx.ellipse(lx, ly - 1, 5, 7.5 + flicker * 0.5, flicker * 0.08, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = stillAhead ? '#ffd2cc' : COLORS.lanternCore;
+  ctx.beginPath();
+  ctx.ellipse(lx, ly + 1, 2, 3.5, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.shadowBlur = 0;
 }
@@ -297,7 +318,7 @@ export function drawMazeView(ctx, run, sensed, stillAhead, shake) {
       if (!run.explored[tile.y * maze.width + tile.x]) return;
       const sx = (tile.x - camera.x) * size + VIEW.x;
       const sy = (tile.y - camera.y) * size + VIEW.y;
-      ctx.fillStyle = `rgba(255, 74, 61, ${pulse * (0.5 + step / passage.tiles.length)})`;
+      ctx.fillStyle = `rgba(255, 74, 61, ${pulse + 0.25 * ((step + 1) / passage.tiles.length)})`;
       ctx.fillRect(sx, sy, size, size);
     });
     const end = passage.tiles[passage.tiles.length - 1];
@@ -324,9 +345,28 @@ export function drawMazeView(ctx, run, sensed, stillAhead, shake) {
     else drawFlask(ctx, cx, cy, bob);
   }
 
+  // Walls broken by the pick: rubble left on the floor, so the new route shows.
+  for (const hole of run.broken) {
+    if (!run.explored[hole.y * maze.width + hole.x]) continue;
+    const sx = (hole.x - camera.x) * size + VIEW.x;
+    const sy = (hole.y - camera.y) * size + VIEW.y;
+    ctx.fillStyle = COLORS.stoneEdge;
+    for (let chip = 0; chip < 7; chip += 1) {
+      const px = sx + 6 + ((chip * 13 + hole.x * 7) % (size - 14));
+      const py = sy + 6 + ((chip * 17 + hole.y * 5) % (size - 14));
+      ctx.fillRect(px, py, 7 - (chip % 3), 6 - (chip % 2));
+    }
+    ctx.strokeStyle = COLORS.lantern;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 4]);
+    ctx.strokeRect(sx + 2, sy + 2, size - 4, size - 4);
+    ctx.setLineDash([]);
+  }
+
   const exitX = (maze.exit.x - camera.x) * size + VIEW.x;
   const exitY = (maze.exit.y - camera.y) * size + VIEW.y;
   if (run.explored[maze.exit.y * maze.width + maze.exit.x]) drawDaylightDoor(ctx, exitX, exitY, size, now);
+  else drawDaylightLeak(ctx, exitX, exitY, size, now);
 
   const at = bearerPosition(run);
   const bx = (at.x - camera.x + 0.5) * size + VIEW.x;
@@ -339,8 +379,8 @@ export function drawMazeView(ctx, run, sensed, stillAhead, shake) {
   const flicker = 1 + Math.sin(now * 17) * 0.015;
   const dark = ctx.createRadialGradient(bx, by, size * 0.6, bx, by, size * reach * flicker);
   dark.addColorStop(0, 'rgba(255, 190, 90, 0.10)');
-  dark.addColorStop(0.55, `rgba(6, 5, 14, ${0.12 * (1 - flare)})`);
-  dark.addColorStop(1, `rgba(6, 5, 14, ${0.62 * (1 - flare)})`);
+  dark.addColorStop(0.6, `rgba(6, 5, 14, ${0.08 * (1 - flare)})`);
+  dark.addColorStop(1, `rgba(6, 5, 14, ${0.38 * (1 - flare)})`);
   ctx.fillStyle = dark;
   ctx.fillRect(VIEW.x - 20, VIEW.y, VIEW.width + 40, VIEW.height);
 
